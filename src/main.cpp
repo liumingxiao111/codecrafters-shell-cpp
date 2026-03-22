@@ -80,7 +80,6 @@ int main() {
 
 					pid_t pid = fork();
     				if (pid == 0) {
-    				    // 子进程
     				    std::vector<char*> cargs;
 						
 						for (int i = 0; i < res.size(); i++) {
@@ -89,17 +88,12 @@ int main() {
     				    
 						cargs.push_back(nullptr);
     				    execv(full.c_str(), cargs.data());
-    				    perror("execv failed");
-    				    exit(1);
-    				} else if (pid > 0) {
-    				    // 父进程等待
-    				    int status;
-    				    waitpid(pid, &status, 0);
-    				    return WEXITSTATUS(status);
-    				} else {
-    				    perror("fork failed");
-    				    return 1;
-    				}
+
+    				} 
+					else {
+						int status;
+    				    waitpid(pid, &status, 0);    
+					} 
 
 					break;
 				}
