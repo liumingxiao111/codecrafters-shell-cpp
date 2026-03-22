@@ -83,7 +83,7 @@ int main() {
     				    // 子进程
     				    std::vector<char*> cargs;
 						
-						for (int i = 1; i < res.size(); i++) {
+						for (int i = 0; i < res.size(); i++) {
 							cargs.push_back((char*)res[i].c_str());
 						}
     				    
