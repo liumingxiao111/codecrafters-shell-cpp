@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <filesystem>
 
 std::vector<std::string> tokenize(const std::string& str, const std::string& delimiters) {
 	std::vector<std::string> tokens;
@@ -45,13 +46,14 @@ int main() {
 
 			const char* path = std::getenv("PATH");
 			auto paths = tokenize(path, ":");
-			bool is_find = 0;
+			bool is_find = false;
 
-			for (auto p : paths) {
-				auto tmp = tokenize(p, "/");
-				if (tmp.back() == res[1]) {
-					is_find = 1;
-					std::cout << res[1] << " is " << p << std::endl;
+			for (const auto& p : paths) {
+				std::filesystem::path full = std::filesystem::path(p) / res[1];
+
+				if (std::filesystem::exists(full)) {
+					is_find = true;
+					std::cout << res[1] << " is " << full << std::endl;
 					break;
 				}
 			}
