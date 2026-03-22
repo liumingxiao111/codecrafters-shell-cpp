@@ -113,7 +113,7 @@ int main() {
 				close(fd);
 
 				for (int i = 1; i < res.size()-2; i++) {
-					std::cout<<res[i]<<(i==res.size()-1?'\n':' ');
+					std::cout<<res[i]<<(i==res.size()-3?'\n':' ');
 				}
 
 				dup2(saved, STDOUT_FILENO);
