@@ -8,17 +8,6 @@
 std::vector<std::string> tokenize(const std::string& str, const char& delimiters) {
 	std::vector<std::string> res;
     std::string cur;
-	std::vector<int>line;
-
-	for(int i=0;i<str.size();++i){
-		if(str[i]=='\\'){
-			i++;
-			line.push_back(str[i]+1000);
-		}
-		else{
-			line.push_back(str[i]);
-		}
-	}
 
     enum State {
         NORMAL,
@@ -28,8 +17,8 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 
     State state = NORMAL;
 
-    for (size_t i = 0; i < line.size(); ++i) {
-        int c = line[i];
+    for (size_t i = 0; i < str.size(); ++i) {
+        int c = str[i];
 
         if (state == NORMAL) {
             if (c == delimiters) {
@@ -44,9 +33,11 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
             else if (c == '"') {
                 state = DOUBLE;
             }
+            else if (c == '\\') {
+				i++;
+                cur += str[i];
+            }
             else {
-				if(c>1000)
-					c-=1000;
                 cur += c;
             }
         }
@@ -55,8 +46,6 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
                 state = NORMAL;
             }
             else {
-				if(c>1000)
-					c-=1000;
                 cur += c;
             }
         }
@@ -64,9 +53,11 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
             if (c == '"') {
                 state = NORMAL;
             }
+            else if (c == '\\') {
+				i++;
+                cur += str[i];
+            }
             else {
-				if(c>1000)
-					c-=1000;
                 cur += c;
             }
         }
