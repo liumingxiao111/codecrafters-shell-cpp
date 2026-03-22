@@ -41,6 +41,14 @@ int main() {
 		else if (res[0] == "exit") {
 			break;
 		}
+		else if (res[0] == "type") {
+			if (res[1] == "echo" || res[1] == "exit" || res[1] == "type") {
+				std::cout << res[1] << " is a shell builtin" << std::endl;
+			}
+			else {
+				std::cout << res[1] << ": not found" << std::endl;
+			}
+		}
 		else {
 			for (int i = 0; i < res.size(); i++) {
 				std::cout << res[i] << ((i == res.size() - 1) ? '\0' : ' ');
