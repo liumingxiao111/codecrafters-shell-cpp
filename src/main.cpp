@@ -103,9 +103,14 @@ int main() {
 			    if (res[i] == ">" || res[i] == "1>") {
 			        outpath1 = res[i + 1];
 			        redirect1 = true;
-			        break;
 			    }
-				end=i;
+			    if (res[i] == "2>") {
+			        outpath2 = res[i + 1];
+			        redirect2 = true;
+			    }
+				if(!redirect1&&!redirect2){
+					end=i;
+				}
 			}
 
 			int saved = dup(STDOUT_FILENO);
