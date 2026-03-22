@@ -17,14 +17,14 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 		if(tmp[i]=='\''){
 			if(Single_Quotes){
 				if(tmp[i + 1]=='\''){
-					tokens.back()+=tmp.substr(start,i-start);
-					start=i+2;
+					tokens.back() += tmp.substr(start, i - start);
+					start = i + 2;
 					i++;
 				}
 				else{
 					Single_Quotes = false;
-					if(i - 1 != start){
-						tokens.push_back(tmp.substr(start,i-start));
+					if(i != start){
+						tokens.back() += tmp.substr(start, i - start);
 					}
 					start = i + 1;
 				}
@@ -45,7 +45,10 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 			}
 		}
 	}
-
+	// std::cout<<tokens.size()<<std::endl;
+	// for (int i = 0; i < tokens.size(); i++) {
+	// 	std::cout << tokens[i] << 3;
+	// }
 	return tokens;
 }
 
