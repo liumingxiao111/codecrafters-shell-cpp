@@ -4,6 +4,9 @@
 #include <filesystem>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 
 std::vector<std::string> tokenize(const std::string& str, const char& delimiters) {
 	std::vector<std::string> res;
@@ -140,39 +143,50 @@ int main() {
 
 			const char* path = std::getenv("PATH");
 			auto paths = tokenize(path, ':');
+
 			bool is_find = false;
 
 			for (const auto& p : paths) {
-				std::filesystem::path full = std::filesystem::path(p) / res[0];
-				if (access(full.c_str(), X_OK) == 0) {
-					is_find = true;
-
-					pid_t pid = fork();
-    				if (pid == 0) {
-    				    std::vector<char*> cargs;
-						
-						for (int i = 0; i < res.size(); i++) {
-							cargs.push_back((char*)res[i].c_str());
-						}
-    				    
-						cargs.push_back(nullptr);
-    				    execv(full.c_str(), cargs.data());
-
-    				} 
-					else {
-						int status;
-    				    waitpid(pid, &status, 0);    
-					} 
-
-					break;
-				}
-			}
-
-			if(!is_find){
-				for (int i = 0; i < res.size(); i++) {
-					std::cout << res[i] << ((i == res.size() - 1) ? '\0' : ' ');
-				}
-				std::cout << ": command not found" << std::endl;
+			    std::filesystem::path full = std::filesystem::path(p) / res[0];
+			
+			    if (access(full.c_str(), X_OK) == 0) {
+			        is_find = true;
+				
+			        std::vector<char*> cargs;
+			        std::string outpath;
+			        bool redirect = false;
+				
+			        for (int i = 0; i < res.size(); i++) {
+			            if (res[i] == ">" || res[i] == "1>") {
+			                outpath = res[i + 1];
+			                redirect = true;
+			                break;
+			            }
+			            cargs.push_back((char*)res[i].c_str());
+			        }
+				
+			        cargs.push_back(nullptr);
+				
+			        pid_t pid = fork();
+				
+			        if (pid == 0) {
+			            if (redirect) {
+			                int fd = open(outpath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+			                dup2(fd, STDOUT_FILENO);
+			                close(fd);
+			            }
+					
+			            execv(full.c_str(), cargs.data());
+					
+			            perror("execv failed");
+			            exit(1);
+			        }
+			        else {
+			            waitpid(pid, nullptr, 0);
+			        }
+				
+			        break;
+			    }
 			}
 		}
 	}
