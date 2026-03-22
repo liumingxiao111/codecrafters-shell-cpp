@@ -94,9 +94,11 @@ int main() {
 
 		if (res[0] == "echo") {
 
-			std::string outpath1,outpath2;
+			std::string outpath1,outpath2,outpath11,outpath22;
 			bool redirect1 = false;
 			bool redirect2 = false;
+			bool redirect11 = false;
+			bool redirect22 = false;
 			int end=0;
 
 			for (int i = 1; i < res.size(); i++) {
@@ -104,11 +106,19 @@ int main() {
 			        outpath1 = res[i + 1];
 			        redirect1 = true;
 			    }
+			    if (res[i] == ">>" || res[i] == "1>>") {
+			        outpath11 = res[i + 1];
+			        redirect11 = true;
+			    }
 			    if (res[i] == "2>") {
 			        outpath2 = res[i + 1];
 			        redirect2 = true;
 			    }
-				if(!redirect1&&!redirect2){
+			    if (res[i] == "2>>") {
+			        outpath22 = res[i + 1];
+			        redirect22 = true;
+			    }
+				if(!redirect1&&!redirect2&&!redirect11&&!redirect22){
 					end=i;
 				}
 			}
@@ -126,6 +136,18 @@ int main() {
 				close(fd2);
 			}
 
+			if(redirect11){
+				int fd11 = open(outpath1.c_str(), O_WRONLY | O_CREAT | O_APPEND , 0644);
+				dup2(fd11, STDOUT_FILENO);
+				close(fd11);
+			}
+			
+			if(redirect22){
+				int fd22 = open(outpath2.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+				dup2(fd22, STDERR_FILENO);
+				close(fd22);
+			}
+
 			for (int i = 1; i <= end; i++) {
 				std::cout<<res[i]<<(i==end?'\n':' ');
 			}
@@ -135,6 +157,14 @@ int main() {
 				close(saved);
 			}
 			if(redirect2){
+				dup2(saved, STDERR_FILENO);
+				close(saved);
+			}
+			if(redirect11){
+				dup2(saved, STDOUT_FILENO);
+				close(saved);
+			}
+			if(redirect22){
 				dup2(saved, STDERR_FILENO);
 				close(saved);
 			}
@@ -195,9 +225,11 @@ int main() {
 			        is_find = true;
 				
 			        std::vector<char*> cargs;
-			        std::string outpath1,outpath2;
+			        std::string outpath1,outpath2,outpath11,outpath22;
 			        bool redirect1 = false;
 			        bool redirect2 = false;
+			        bool redirect11 = false;
+			        bool redirect22 = false;
 				
 			        for (int i = 0; i < res.size(); i++) {
 			            if (res[i] == ">" || res[i] == "1>") {
@@ -208,7 +240,15 @@ int main() {
 			                outpath2 = res[i + 1];
 			                redirect2 = true;
 			            }
-						if(!redirect1&&!redirect2){
+						if (res[i] == ">>" || res[i] == "1>>") {
+			                outpath11 = res[i + 1];
+			                redirect11 = true;
+			            }
+			            if (res[i] == "2>>") {
+			                outpath22 = res[i + 1];
+			                redirect22 = true;
+			            }
+						if(!redirect1&&!redirect2&&!redirect11&&!redirect22){
 				            cargs.push_back((char*)res[i].c_str());
 			    	    }
 					}
@@ -230,6 +270,18 @@ int main() {
 			                close(fd2);
 			            }
 					
+			            if (redirect11) {
+			                int fd11 = open(outpath1.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+			                dup2(fd11, STDOUT_FILENO);
+			                close(fd11);
+			            }
+
+			            if (redirect22) {
+			                int fd22 = open(outpath2.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+			                dup2(fd22, STDERR_FILENO);
+			                close(fd22);
+			            }
+
 			            execv(full.c_str(), cargs.data());
 					
 			            perror("execv failed");
