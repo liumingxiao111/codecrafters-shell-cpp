@@ -42,10 +42,21 @@ int main() {
 			break;
 		}
 		else if (res[0] == "type") {
-			if (res[1] == "echo" || res[1] == "exit" || res[1] == "type") {
-				std::cout << res[1] << " is a shell builtin" << std::endl;
+
+			const char* path = std::getenv("PATH");
+			auto paths = tokenize(path, ":");
+			bool is_find = 0;
+
+			for (auto p : paths) {
+				auto tmp = tokenize(p, "/");
+				if (tmp.back() == res[1]) {
+					is_find = 1;
+					std::cout << res[1] << " is " << p << std::endl;
+					break;
+				}
 			}
-			else {
+
+			if (!is_find) {
 				std::cout << res[1] << ": not found" << std::endl;
 			}
 		}
