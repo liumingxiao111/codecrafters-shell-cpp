@@ -93,8 +93,36 @@ int main() {
 		auto res = tokenize(input, ' ');
 
 		if (res[0] == "echo") {
+
+			std::string outpath;
+			bool redirect = false;
+			
 			for (int i = 1; i < res.size(); i++) {
-				std::cout << res[i] << ((i == res.size() - 1) ? '\n' : ' ');
+			    if (res[i] == ">" || res[i] == "1>") {
+			        outpath = res[i + 1];
+			        redirect = true;
+			        break;
+			    }
+			}
+
+			if(redirect){
+				int saved = dup(STDOUT_FILENO);
+
+				int fd = open(outpath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+				dup2(fd, STDOUT_FILENO);
+				close(fd);
+
+				for (int i = 1; i < res.size()-2; i++) {
+					std::cout<<res[i]<<(i==res.size()-1?'\n':' ');
+				}
+
+				dup2(saved, STDOUT_FILENO);
+				close(saved);
+			}
+			else{
+				for (int i = 1; i < res.size(); i++) {
+					std::cout<<res[i]<<(i==res.size()-1?'\n':' ');
+				}
 			}
 		}
 		else if (res[0] == "exit") {
