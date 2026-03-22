@@ -57,7 +57,7 @@ int main() {
 
 					if (access(full.c_str(), X_OK) == 0) {
 						is_find = true;
-						std::cout << res[1] << " is " << full << std::endl;
+						std::cout << res[1] << " is " << full.string() << std::endl;
 						break;
 					}
 				}
