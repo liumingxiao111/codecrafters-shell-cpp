@@ -12,25 +12,31 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 	size_t start = 0, len = tmp.size();
 
 	bool Single_Quotes = false;
+	bool Delimiters = true;
 
 	for (int i = 0; i < len; i++){
 		if(tmp[i]=='\''){
 			if(Single_Quotes){
-				if(tmp[i + 1]=='\''){
-					tokens.back() += tmp.substr(start, i - start);
-					start = i + 2;
-					i++;
-				}
-				else{
-					Single_Quotes = false;
-					if(i != start){
-						tokens.back() += tmp.substr(start, i - start);
+				Single_Quotes = false;
+				if(i != start){
+					if(Delimiters){
+						tokens.push_back(tmp.substr(start, i - start));
 					}
-					start = i + 1;
+					else{
+						tokens.back()+=tmp.substr(start, i - start);
+					}
+					Delimiters=false;
 				}
+				start = i + 1;
 			}
 			else{
-				tokens.push_back("");
+				if(Delimiters){
+					tokens.push_back(tmp.substr(start, i - start));
+				}
+				else{
+					tokens.back()+=tmp.substr(start, i - start);
+				}
+				Delimiters = false;
 				Single_Quotes = true;
 				start = i + 1;
 			}
@@ -39,9 +45,15 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 		if(!Single_Quotes){
 			if (tmp[i] == delimiters){
 				if(i != start){
-					tokens.push_back(tmp.substr(start,i - start));
+					if(Delimiters){
+						tokens.push_back(tmp.substr(start, i - start));
+					}
+					else{
+						tokens.back()+=tmp.substr(start, i - start);
+					}
 				}
 				start = i + 1;
+				Delimiters = true;
 			}
 		}
 	}
