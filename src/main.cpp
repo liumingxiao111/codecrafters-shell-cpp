@@ -6,57 +6,61 @@
 #include <sys/wait.h>
 
 std::vector<std::string> tokenize(const std::string& str, const char& delimiters) {
-	auto tmp = str;
-	tmp.push_back(delimiters);
 	std::vector<std::string> tokens;
-	size_t start = 0, len = tmp.size();
+	size_t start = 0, len = str.size();
 
-	bool Single_Quotes = false;
-	bool Delimiters = true;
+	std::vector<int>z;
 
-	for (int i = 0; i < len; i++){
-		if(tmp[i]=='\''){
-			if(Single_Quotes){
-				Single_Quotes = false;
-				if(i != start){
-					if(Delimiters){
-						tokens.push_back(tmp.substr(start, i - start));
-					}
-					else{
-						tokens.back()+=tmp.substr(start, i - start);
-					}
-					Delimiters=false;
-				}
-				start = i + 1;
-			}
-			else{
-				if(Delimiters){
-					tokens.push_back(tmp.substr(start, i - start));
-				}
-				else{
-					tokens.back()+=tmp.substr(start, i - start);
-				}
-				Delimiters = false;
-				Single_Quotes = true;
-				start = i + 1;
-			}
+	for(int i=0;i<len;i++){
+		z.push_back(str[i]);
+	}
+	z.push_back(delimiters);
+
+	bool shuang=false;
+
+	for(int i=0;i<=len;i++){
+		if(z[i]=='\''){
+			shuang^=1;
 			continue;
 		}
-		if(!Single_Quotes){
-			if (tmp[i] == delimiters){
-				if(i != start){
-					if(Delimiters){
-						tokens.push_back(tmp.substr(start, i - start));
-					}
-					else{
-						tokens.back()+=tmp.substr(start, i - start);
-					}
-				}
-				start = i + 1;
-				Delimiters = true;
-			}
+		if(shuang){
+			z[i]+=1000;
 		}
 	}
+
+	bool dan=false;
+
+	for(int i=0;i<=len;i++){
+		if(z[i]=='\''){
+			dan^=1;
+			continue;
+		}
+		if(dan){
+			z[i]+=1000;
+		}
+	}
+
+	std::vector<int>z1;
+	for(int i:z){
+		if(i=='\''||i=='\"')
+			continue;
+		z1.push_back(i);
+	}
+
+	for(int i=0;i<z1.size();i++){
+		if(z1[i]==delimiters){
+			std::string tmp;
+			for(int j=start;j<i;j++){
+				int cur=z1[j];
+				if(cur>1000)
+					cur-=1000;
+				tmp+=(char)cur;
+			}
+			tokens.push_back(tmp);
+			start=i+1;
+		}
+	}
+
 	// std::cout<<tokens.size()<<std::endl;
 	// for (int i = 0; i < tokens.size(); i++) {
 	// 	std::cout << tokens[i] << 3;
