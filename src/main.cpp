@@ -48,8 +48,16 @@ int main() {
 			std::filesystem::path currentDir = std::filesystem::current_path();
 			std::cout << currentDir.string() << std::endl;
 		}
+		else if (res[0] == "cd") {
+			if (std::filesystem::exists(res[1])) {
+				std::filesystem::current_path(res[1]);
+			}
+			else{
+				std::cout<<"cd: "<<res[1]<<": No such file or directory"<<std::endl;
+			}
+		}
 		else if (res[0] == "type") {
-			if (res[1] == "echo" || res[1] == "exit" || res[1] == "type" || res[1] == "pwd") {
+			if (res[1] == "echo" || res[1] == "cd" || res[1] == "exit" || res[1] == "type" || res[1] == "pwd") {
 				std::cout << res[1] << " is a shell builtin" << std::endl;
 			}
 			else {
