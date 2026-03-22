@@ -56,6 +56,7 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 					cur-=1000;
 				tmp+=(char)cur;
 			}
+			if(!tmp.empty())
 			tokens.push_back(tmp);
 			start=i+1;
 		}
