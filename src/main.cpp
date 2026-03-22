@@ -44,8 +44,12 @@ int main() {
 		else if (res[0] == "exit") {
 			break;
 		}
+		else if (res[0] == "pwd") {
+			std::filesystem::path currentDir = std::filesystem::current_path();
+			std::cout << currentDir.string() << std::endl;
+		}
 		else if (res[0] == "type") {
-			if (res[1] == "echo" || res[1] == "exit" || res[1] == "type") {
+			if (res[1] == "echo" || res[1] == "exit" || res[1] == "type" || res[1] == "pwd") {
 				std::cout << res[1] << " is a shell builtin" << std::endl;
 			}
 			else {
