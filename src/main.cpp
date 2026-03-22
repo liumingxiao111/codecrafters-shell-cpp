@@ -6,67 +6,81 @@
 #include <sys/wait.h>
 
 std::vector<std::string> tokenize(const std::string& str, const char& delimiters) {
-	std::vector<std::string> tokens;
-	size_t start = 0, len = str.size();
+	std::vector<std::string> res;
+    std::string cur;
+	std::vector<int>line;
 
-	std::vector<int>z;
-
-	for(int i=0;i<len;i++){
-		z.push_back(str[i]);
-	}
-	z.push_back(delimiters);
-
-	bool shuang=false;
-
-	for(int i=0;i<=len;i++){
-		if(z[i]=='\"'){
-			shuang^=1;
-			continue;
+	for(int i=0;i<str.size();++i){
+		if(str[i]=='\\'){
+			i++;
+			line.push_back(str[i]+1000);
 		}
-		if(shuang){
-			z[i]+=1000;
+		else{
+			line.push_back(str[i]);
 		}
 	}
 
-	bool dan=false;
+    enum State {
+        NORMAL,
+        SINGLE,
+        DOUBLE
+    };
 
-	for(int i=0;i<=len;i++){
-		if(z[i]=='\''){
-			dan^=1;
-			continue;
-		}
-		if(dan){
-			z[i]+=1000;
-		}
-	}
+    State state = NORMAL;
 
-	std::vector<int>z1;
-	for(int i:z){
-		if(i=='\''||i=='\"')
-			continue;
-		z1.push_back(i);
-	}
+    for (size_t i = 0; i < line.size(); ++i) {
+        int c = line[i];
 
-	for(int i=0;i<z1.size();i++){
-		if(z1[i]==delimiters){
-			std::string tmp;
-			for(int j=start;j<i;j++){
-				int cur=z1[j];
-				if(cur>1000)
-					cur-=1000;
-				tmp+=(char)cur;
-			}
-			if(!tmp.empty())
-				tokens.push_back(tmp);
-			start=i+1;
-		}
-	}
+        if (state == NORMAL) {
+            if (c == ' ') {
+                if (!cur.empty()) {
+                    res.push_back(cur);
+                    cur.clear();
+                }
+            }
+            else if (c == '\'') {
+                state = SINGLE;
+            }
+            else if (c == '"') {
+                state = DOUBLE;
+            }
+            else {
+				if(c>1000)
+					c-=1000;
+                cur += c;
+            }
+        }
+        else if (state == SINGLE) {
+            if (c == '\'') {
+                state = NORMAL;
+            }
+            else {
+				if(c>1000)
+					c-=1000;
+                cur += c;
+            }
+        }
+        else if (state == DOUBLE) {
+            if (c == '"') {
+                state = NORMAL;
+            }
+            else {
+				if(c>1000)
+					c-=1000;
+                cur += c;
+            }
+        }
+    }
 
-	// std::cout<<tokens.size()<<std::endl;
-	// for (int i = 0; i < tokens.size(); i++) {
-	// 	std::cout << tokens[i] << 3;
+    if (!cur.empty()) {
+        res.push_back(cur);
+    }
+
+	// std::cout<<res.size()<<std::endl;
+	// for (int i = 0; i < res.size(); i++) {
+	// 	std::cout << res[i] << '|';
 	// }
-	return tokens;
+	return res;
 }
 
 int main() {
