@@ -137,13 +137,13 @@ int main() {
 			}
 
 			if(redirect11){
-				int fd11 = open(outpath1.c_str(), O_WRONLY | O_CREAT | O_APPEND , 0644);
+				int fd11 = open(outpath11.c_str(), O_WRONLY | O_CREAT | O_APPEND , 0644);
 				dup2(fd11, STDOUT_FILENO);
 				close(fd11);
 			}
 			
 			if(redirect22){
-				int fd22 = open(outpath2.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+				int fd22 = open(outpath22.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
 				dup2(fd22, STDERR_FILENO);
 				close(fd22);
 			}
@@ -271,13 +271,13 @@ int main() {
 			            }
 					
 			            if (redirect11) {
-			                int fd11 = open(outpath1.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+			                int fd11 = open(outpath11.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
 			                dup2(fd11, STDOUT_FILENO);
 			                close(fd11);
 			            }
 
 			            if (redirect22) {
-			                int fd22 = open(outpath2.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+			                int fd22 = open(outpath22.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
 			                dup2(fd22, STDERR_FILENO);
 			                close(fd22);
 			            }
