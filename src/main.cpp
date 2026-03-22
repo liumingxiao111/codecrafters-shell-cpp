@@ -19,7 +19,7 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 	bool shuang=false;
 
 	for(int i=0;i<=len;i++){
-		if(z[i]=='\''){
+		if(z[i]=='\"'){
 			shuang^=1;
 			continue;
 		}
@@ -57,7 +57,7 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 				tmp+=(char)cur;
 			}
 			if(!tmp.empty())
-			tokens.push_back(tmp);
+				tokens.push_back(tmp);
 			start=i+1;
 		}
 	}
