@@ -216,6 +216,10 @@ int main() {
 			        break;
 			    }
 			}
+
+			if(!is_find){
+				std::cout<<res[0]<<": command not found"<<std::endl;
+			}
 		}
 	}
 
