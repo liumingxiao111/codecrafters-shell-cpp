@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <filesystem>
+#include <unistd.h>
 
 std::vector<std::string> tokenize(const std::string& str, const std::string& delimiters) {
 	std::vector<std::string> tokens;
@@ -43,23 +44,26 @@ int main() {
 			break;
 		}
 		else if (res[0] == "type") {
-
-			const char* path = std::getenv("PATH");
-			auto paths = tokenize(path, ":");
-			bool is_find = false;
-
-			for (const auto& p : paths) {
-				std::filesystem::path full = std::filesystem::path(p) / res[1];
-
-				if (std::filesystem::exists(full)) {
-					is_find = true;
-					std::cout << res[1] << " is " << full << std::endl;
-					break;
-				}
+			if (res[1] == "echo" || res[1] == "exit" || res[1] == "type") {
+				std::cout << res[1] << " is a shell builtin" << std::endl;
 			}
+			else {
+				const char* path = std::getenv("PATH");
+				auto paths = tokenize(path, ":");
+				bool is_find = false;
 
-			if (!is_find) {
-				std::cout << res[1] << ": not found" << std::endl;
+				for (const auto& p : paths) {
+					std::filesystem::path full = std::filesystem::path(p) / res[1];
+
+					if (access(full.c_str(), X_OK) == 0) {
+						is_find = true;
+						std::cout << res[1] << " is " << full << std::endl;
+						break;
+					}
+				}
+				if (!is_find) {
+					std::cout << res[1] << ": not found" << std::endl;
+				}
 			}
 		}
 		else {
