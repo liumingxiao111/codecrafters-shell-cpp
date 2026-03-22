@@ -5,19 +5,45 @@
 #include <unistd.h>
 #include <sys/wait.h>
 
-std::vector<std::string> tokenize(const std::string& str, const std::string& delimiters) {
+std::vector<std::string> tokenize(const std::string& str, const char& delimiters) {
+	auto tmp = str;
+	tmp.push_back(delimiters);
 	std::vector<std::string> tokens;
-	size_t start = 0, end;
+	size_t start = 0, len = tmp.size();
 
-	while ((end = str.find_first_of(delimiters, start)) != std::string::npos) {
-		if (end > start) {
-			tokens.push_back(str.substr(start, end - start));
+	bool Single_Quotes = false;
+
+	for (int i = 0; i < len; i++){
+		if(tmp[i]=='\''){
+			if(Single_Quotes){
+				if(tmp[i + 1]=='\''){
+					tokens.back()+=tmp.substr(start,i-start);
+					start=i+2;
+					i++;
+				}
+				else{
+					Single_Quotes = false;
+					if(i - 1 != start){
+						tokens.push_back(tmp.substr(start,i-start));
+					}
+					start = i + 1;
+				}
+			}
+			else{
+				tokens.push_back("");
+				Single_Quotes = true;
+				start = i + 1;
+			}
+			continue;
 		}
-		start = end + 1;
-	}
-
-	if (start < str.length()) {
-		tokens.push_back(str.substr(start));
+		if(!Single_Quotes){
+			if (tmp[i] == delimiters){
+				if(i != start){
+					tokens.push_back(tmp.substr(start,i - start));
+				}
+				start = i + 1;
+			}
+		}
 	}
 
 	return tokens;
@@ -34,7 +60,7 @@ int main() {
 		std::cout << "$ ";
 		std::getline(std::cin, input);
 
-		auto res = tokenize(input, " ");
+		auto res = tokenize(input, ' ');
 
 		if (res[0] == "echo") {
 			for (int i = 1; i < res.size(); i++) {
@@ -56,7 +82,7 @@ int main() {
 			else if (std::filesystem::exists(res[1])) {
 				std::filesystem::current_path(res[1]);
 			}
-			else{
+			else {
 				std::cout<<"cd: "<<res[1]<<": No such file or directory"<<std::endl;
 			}
 		}
@@ -66,7 +92,7 @@ int main() {
 			}
 			else {
 				const char* path = std::getenv("PATH");
-				auto paths = tokenize(path, ":");
+				auto paths = tokenize(path, ':');
 				bool is_find = false;
 
 				for (const auto& p : paths) {
@@ -86,7 +112,7 @@ int main() {
 		else {
 
 			const char* path = std::getenv("PATH");
-			auto paths = tokenize(path, ":");
+			auto paths = tokenize(path, ':');
 			bool is_find = false;
 
 			for (const auto& p : paths) {
