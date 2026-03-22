@@ -49,7 +49,11 @@ int main() {
 			std::cout << currentDir.string() << std::endl;
 		}
 		else if (res[0] == "cd") {
-			if (std::filesystem::exists(res[1])) {
+			if(res[1] == "~") {
+				const char* path = std::getenv("HOME");
+				std::filesystem::current_path(path);
+			}
+			else if (std::filesystem::exists(res[1])) {
 				std::filesystem::current_path(res[1]);
 			}
 			else{
