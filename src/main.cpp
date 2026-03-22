@@ -32,7 +32,7 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
         int c = line[i];
 
         if (state == NORMAL) {
-            if (c == ' ') {
+            if (c == delimiters) {
                 if (!cur.empty()) {
                     res.push_back(cur);
                     cur.clear();
@@ -79,7 +79,9 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 	// std::cout<<res.size()<<std::endl;
 	// for (int i = 0; i < res.size(); i++) {
 	// 	std::cout << res[i] << '|';
+	// 	std::cout<<std::endl;
 	// }
+
 	return res;
 }
 
