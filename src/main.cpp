@@ -3,6 +3,7 @@
 #include <vector>
 #include <filesystem>
 #include <unistd.h>
+#include <sys/wait.h>
 
 std::vector<std::string> tokenize(const std::string& str, const std::string& delimiters) {
 	std::vector<std::string> tokens;
@@ -67,10 +68,49 @@ int main() {
 			}
 		}
 		else {
-			for (int i = 0; i < res.size(); i++) {
-				std::cout << res[i] << ((i == res.size() - 1) ? '\0' : ' ');
+
+			const char* path = std::getenv("PATH");
+			auto paths = tokenize(path, ":");
+			bool is_find = false;
+
+			for (const auto& p : paths) {
+				std::filesystem::path full = std::filesystem::path(p) / res[0];
+				if (access(full.c_str(), X_OK) == 0) {
+					is_find = true;
+
+					pid_t pid = fork();
+    				if (pid == 0) {
+    				    // 子进程
+    				    std::vector<char*> cargs;
+						
+						for (int i = 1; i < res.size(); i++) {
+							cargs.push_back((char*)res[i].c_str());
+						}
+    				    
+						cargs.push_back(nullptr);
+    				    execv(full.c_str(), cargs.data());
+    				    perror("execv failed");
+    				    exit(1);
+    				} else if (pid > 0) {
+    				    // 父进程等待
+    				    int status;
+    				    waitpid(pid, &status, 0);
+    				    return WEXITSTATUS(status);
+    				} else {
+    				    perror("fork failed");
+    				    return 1;
+    				}
+
+					break;
+				}
 			}
-			std::cout << ": command not found" << std::endl;
+
+			if(!is_find){
+				for (int i = 0; i < res.size(); i++) {
+					std::cout << res[i] << ((i == res.size() - 1) ? '\0' : ' ');
+				}
+				std::cout << ": command not found" << std::endl;
+			}
 		}
 	}
 
