@@ -396,6 +396,9 @@ void run_builtin(const std::vector<std::string>& res) {
 			else if(res[1]=="-w"){
 				write_history(res[2].c_str());
 			}
+			else if(res[1]=="-a"){
+				append_history(history_length,res[2].c_str());
+			}
 		}
 		else if(res.size()==2){
 			int begin = history_length;
