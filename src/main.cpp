@@ -307,7 +307,8 @@ bool is_builtin(const std::vector<std::string>& cmd) {
         || cmd[0] == "type"
         || cmd[0] == "pwd"
         || cmd[0] == "exit"
-        || cmd[0] == "cd";
+        || cmd[0] == "cd"
+		|| cmd[0] == "history";
 }
 
 void run_builtin(const std::vector<std::string>& res) {
@@ -387,6 +388,12 @@ void run_builtin(const std::vector<std::string>& res) {
 	else if (res[0] == "exit") {
 		exit(0);
 	}
+	else if (res[0] == "history") {
+		for (int i = 1; i <= history_length; i++) {
+    		HIST_ENTRY* e = history_get(i);
+    		std::cout << i << " " << e->line << std::endl;
+		}
+	}
 	else if (res[0] == "pwd") {
 		std::filesystem::path currentDir = std::filesystem::current_path();
 		std::cout << currentDir.string() << std::endl;
@@ -404,7 +411,7 @@ void run_builtin(const std::vector<std::string>& res) {
 		}
 	}
 	else if (res[0] == "type") {
-		if (res[1] == "echo" || res[1] == "cd" || res[1] == "exit" || res[1] == "type" || res[1] == "pwd") {
+		if (is_builtin(res[1])) {
 			std::cout << res[1] << " is a shell builtin" << std::endl;
 		}
 		else {
