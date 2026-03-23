@@ -592,8 +592,12 @@ int main() {
 	}
 	
 	if (histfile) {
-		append_history(new_count, histfile);
-    }
+		int new_count = history_length - last_saved;
+			
+		if (new_count > 0) {
+			append_history(new_count, histfile);
+	    }
+	}
 
 	return 0;
 }
