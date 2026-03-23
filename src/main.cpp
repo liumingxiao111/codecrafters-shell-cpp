@@ -392,7 +392,7 @@ void run_builtin(const std::vector<std::string>& res) {
 	else if (res[0] == "history") {
 		if(res.size()==3){
 			if(res[1]=="-r"){
-				read_history(file);
+				read_history(res[2].c_str());
 				last_saved = history_length;
 			}
 			else if(res[1]=="-w"){
