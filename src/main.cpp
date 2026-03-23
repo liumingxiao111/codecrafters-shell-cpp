@@ -12,6 +12,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 
+int last_saved = 0;
 void run_builtin(const std::vector<std::string>& res);
 bool is_builtin(const std::string& cmd);
 
@@ -391,13 +392,19 @@ void run_builtin(const std::vector<std::string>& res) {
 	else if (res[0] == "history") {
 		if(res.size()==3){
 			if(res[1]=="-r"){
-				read_history(res[2].c_str());
+				read_history(file);
+				last_saved = history_length;
 			}
 			else if(res[1]=="-w"){
 				write_history(res[2].c_str());
 			}
-			else if(res[1]=="-a"){
-				append_history(history_length,res[2].c_str());
+			else if (res[1] == "-a") {
+			    int new_count = history_length - last_saved;
+			
+			    if (new_count > 0) {
+			        append_history(new_count, res[2].c_str());
+			        last_saved = history_length;
+			    }
 			}
 		}
 		else if(res.size()==2){
