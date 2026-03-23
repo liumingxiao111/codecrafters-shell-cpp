@@ -13,7 +13,7 @@
 #include <readline/history.h>
 
 void run_builtin(const std::vector<std::string>& res);
-bool is_builtin(const std::vector<std::string>& cmd);
+bool is_builtin(const std::string& cmd);
 
 std::vector<std::string> tokenize(const std::string& str, const char& delimiters) {
 	std::vector<std::string> res;
@@ -273,7 +273,7 @@ void run_pipeline(std::vector<std::vector<std::string>> cmds) {
                 close(fd[1]);
             }
 
-			if (is_builtin(cmds[i])) {
+			if (is_builtin(cmds[i][0])) {
 			    run_builtin(cmds[i]);
 			    exit(0);
 			}
@@ -302,13 +302,13 @@ void run_pipeline(std::vector<std::vector<std::string>> cmds) {
     }
 }
 
-bool is_builtin(const std::vector<std::string>& cmd) {
-    return cmd[0] == "echo"
-        || cmd[0] == "type"
-        || cmd[0] == "pwd"
-        || cmd[0] == "exit"
-        || cmd[0] == "cd"
-		|| cmd[0] == "history";
+bool is_builtin(const std::string& cmd) {
+    return cmd == "echo"
+        || cmd == "type"
+        || cmd == "pwd"
+        || cmd == "exit"
+        || cmd == "cd"
+		|| cmd == "history";
 }
 
 void run_builtin(const std::vector<std::string>& res) {
@@ -411,7 +411,7 @@ void run_builtin(const std::vector<std::string>& res) {
 		}
 	}
 	else if (res[0] == "type") {
-		if (is_builtin(res)) {
+		if (is_builtin(res[1])) {
 			std::cout << res[1] << " is a shell builtin" << std::endl;
 		}
 		else {
@@ -471,7 +471,7 @@ int main() {
 		}
 		else{
 			
-			if (is_builtin(cmds[0])) {
+			if (is_builtin(cmds[0][0])) {
 				run_builtin(cmds[0]);
 				continue;
 			}
