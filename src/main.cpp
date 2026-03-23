@@ -160,13 +160,20 @@ char* file_generator(const char* text, int state) {
     while (index < files.size()) {
         const std::string& f = files[index++];
 
-        if (f.compare(0, strlen(need), need) == 0) {
-			if(!ppp.empty()){
-	            return strdup((ppp+f).c_str());
-        	}
-			else{
-	            return strdup(f.c_str());
-			}
+		if (f.compare(0, strlen(need), need) == 0) {
+		    std::filesystem::path display;
+		
+		    if (!ppp.empty()) {
+		        display = std::filesystem::path(ppp) / f;
+		    } else {
+		        display = f;
+		    }
+		
+		    if (std::filesystem::is_directory(display)) {
+		        display += "/";
+		    }
+		
+		    return strdup(display.string().c_str());
 		}
     }
 
