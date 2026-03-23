@@ -464,6 +464,12 @@ void run_builtin(const std::vector<std::string>& res) {
 }
 
 int main() {
+
+	const char* histfile = std::getenv("HISTFILE");
+
+    if (histfile) {
+        read_history(histfile);
+    }
 	// Flush after every std::cout / std:cerr
 	std::cout << std::unitbuf;
 	std::cerr << std::unitbuf;
@@ -582,5 +588,9 @@ int main() {
 		free(input);
 	}
 	
+	if (histfile) {
+        write_history(histfile);
+    }
+
 	return 0;
 }
