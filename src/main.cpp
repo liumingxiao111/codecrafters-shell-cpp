@@ -136,6 +136,24 @@ char* file_generator(const char* text, int state) {
     return nullptr;
 }
 
+char* command_generator(const char* text, int state) {
+    static size_t index;
+
+    if (state == 0) {
+        index = 0;
+    }
+
+    while (index < commands.size()) {
+        const std::string& cmd = commands[index++];
+
+        if (cmd.compare(0, strlen(text), text) == 0) {
+            return strdup(cmd.c_str());
+        }
+    }
+
+    return nullptr;
+}
+
 char** my_completion(const char* text, int start, int end) {
     rl_attempted_completion_over = 1;
 
