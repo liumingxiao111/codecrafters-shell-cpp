@@ -7,6 +7,36 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <map>
+#include <readline/readline.h>
+#include <readline/history.h>
+
+std::vector<std::string> commands = {
+    "echo", "exit", "type", "pwd"
+};
+
+char* generator(const char* text, int state) {
+    static size_t index;
+
+    if (state == 0) {
+        index = 0;
+    }
+
+    while (index < commands.size()) {
+        const std::string& cmd = commands[index++];
+
+        if (cmd.compare(0, strlen(text), text) == 0) {
+            return strdup(cmd.c_str());
+        }
+    }
+
+    return nullptr;
+}
+
+char** my_completion(const char* text, int start, int end) {
+    rl_attempted_completion_over = 1;
+    return rl_completion_matches(text, generator);
+}
 
 std::vector<std::string> tokenize(const std::string& str, const char& delimiters) {
 	std::vector<std::string> res;
@@ -84,45 +114,54 @@ int main() {
 	std::cout << std::unitbuf;
 	std::cerr << std::unitbuf;
 
+    rl_attempted_completion_function = my_completion;
+
 	std::string input;
 
 	while (1) {
-		std::cout << "$ ";
-		std::getline(std::cin, input);
+        char* input = readline("$ ");
 
+        if (!input) break;
+
+        std::string line(input);
+
+        if (!line.empty()) {
+            add_history(input);
+        }
+		
 		auto res = tokenize(input, ' ');
-
+		
 		if (res[0] == "echo") {
-
+			
 			std::string outpath1,outpath2,outpath11,outpath22;
 			bool redirect1 = false;
 			bool redirect2 = false;
 			bool redirect11 = false;
 			bool redirect22 = false;
 			int end=0;
-
+			
 			for (int i = 1; i < res.size(); i++) {
-			    if (res[i] == ">" || res[i] == "1>") {
-			        outpath1 = res[i + 1];
+				if (res[i] == ">" || res[i] == "1>") {
+					outpath1 = res[i + 1];
 			        redirect1 = true;
 			    }
 			    if (res[i] == ">>" || res[i] == "1>>") {
-			        outpath11 = res[i + 1];
+					outpath11 = res[i + 1];
 			        redirect11 = true;
 			    }
 			    if (res[i] == "2>") {
-			        outpath2 = res[i + 1];
+					outpath2 = res[i + 1];
 			        redirect2 = true;
 			    }
 			    if (res[i] == "2>>") {
-			        outpath22 = res[i + 1];
+					outpath22 = res[i + 1];
 			        redirect22 = true;
 			    }
 				if(!redirect1&&!redirect2&&!redirect11&&!redirect22){
 					end=i;
 				}
 			}
-
+			
 			int saved = dup(STDOUT_FILENO);
 			if(redirect1){
 				int fd1 = open(outpath1.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -135,7 +174,7 @@ int main() {
 				dup2(fd2, STDERR_FILENO);
 				close(fd2);
 			}
-
+			
 			if(redirect11){
 				int fd11 = open(outpath11.c_str(), O_WRONLY | O_CREAT | O_APPEND , 0644);
 				dup2(fd11, STDOUT_FILENO);
@@ -147,11 +186,11 @@ int main() {
 				dup2(fd22, STDERR_FILENO);
 				close(fd22);
 			}
-
+			
 			for (int i = 1; i <= end; i++) {
 				std::cout<<res[i]<<(i==end?'\n':' ');
 			}
-
+			
 			if(redirect1){
 				dup2(saved, STDOUT_FILENO);
 				close(saved);
@@ -196,10 +235,10 @@ int main() {
 				const char* path = std::getenv("PATH");
 				auto paths = tokenize(path, ':');
 				bool is_find = false;
-
+				
 				for (const auto& p : paths) {
 					std::filesystem::path full = std::filesystem::path(p) / res[1];
-
+					
 					if (access(full.c_str(), X_OK) == 0) {
 						is_find = true;
 						std::cout << res[1] << " is " << full.string() << std::endl;
@@ -212,94 +251,96 @@ int main() {
 			}
 		}
 		else {
-
+			
 			const char* path = std::getenv("PATH");
 			auto paths = tokenize(path, ':');
-
-			bool is_find = false;
-
-			for (const auto& p : paths) {
-			    std::filesystem::path full = std::filesystem::path(p) / res[0];
 			
-			    if (access(full.c_str(), X_OK) == 0) {
-			        is_find = true;
+			bool is_find = false;
+			
+			for (const auto& p : paths) {
+				std::filesystem::path full = std::filesystem::path(p) / res[0];
 				
+			    if (access(full.c_str(), X_OK) == 0) {
+					is_find = true;
+					
 			        std::vector<char*> cargs;
 			        std::string outpath1,outpath2,outpath11,outpath22;
 			        bool redirect1 = false;
 			        bool redirect2 = false;
 			        bool redirect11 = false;
 			        bool redirect22 = false;
-				
+					
 			        for (int i = 0; i < res.size(); i++) {
-			            if (res[i] == ">" || res[i] == "1>") {
-			                outpath1 = res[i + 1];
+						if (res[i] == ">" || res[i] == "1>") {
+							outpath1 = res[i + 1];
 			                redirect1 = true;
 			            }
 			            if (res[i] == "2>") {
-			                outpath2 = res[i + 1];
+							outpath2 = res[i + 1];
 			                redirect2 = true;
 			            }
 						if (res[i] == ">>" || res[i] == "1>>") {
-			                outpath11 = res[i + 1];
+							outpath11 = res[i + 1];
 			                redirect11 = true;
 			            }
 			            if (res[i] == "2>>") {
-			                outpath22 = res[i + 1];
+							outpath22 = res[i + 1];
 			                redirect22 = true;
 			            }
 						if(!redirect1&&!redirect2&&!redirect11&&!redirect22){
-				            cargs.push_back((char*)res[i].c_str());
+							cargs.push_back((char*)res[i].c_str());
 			    	    }
 					}
-				
+					
 			        cargs.push_back(nullptr);
-				
+					
 			        pid_t pid = fork();
-				
+					
 			        if (pid == 0) {
-			            if (redirect1) {
-			                int fd1 = open(outpath1.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+						if (redirect1) {
+							int fd1 = open(outpath1.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 			                dup2(fd1, STDOUT_FILENO);
 			                close(fd1);
 			            }
-
+						
 			            if (redirect2) {
-			                int fd2 = open(outpath2.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+							int fd2 = open(outpath2.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
 			                dup2(fd2, STDERR_FILENO);
 			                close(fd2);
 			            }
-					
+						
 			            if (redirect11) {
-			                int fd11 = open(outpath11.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+							int fd11 = open(outpath11.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
 			                dup2(fd11, STDOUT_FILENO);
 			                close(fd11);
 			            }
-
+						
 			            if (redirect22) {
-			                int fd22 = open(outpath22.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
+							int fd22 = open(outpath22.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0644);
 			                dup2(fd22, STDERR_FILENO);
 			                close(fd22);
 			            }
-
+						
 			            execv(full.c_str(), cargs.data());
-					
+						
 			            perror("execv failed");
 			            exit(1);
 			        }
 			        else {
-			            waitpid(pid, nullptr, 0);
+						waitpid(pid, nullptr, 0);
 			        }
-				
+					
 			        break;
 			    }
 			}
-
+			
 			if(!is_find){
 				std::cout<<res[0]<<": command not found"<<std::endl;
 			}
 		}
-	}
 
+		free(input);
+	}
+	
 	return 0;
 }
