@@ -211,6 +211,90 @@ char** my_completion(const char* text, int start, int end) {
     }
 }
 
+std::vector<std::vector<std::string>> split_pipe(const std::vector<std::string>& tokens) {
+    std::vector<std::vector<std::string>> cmds;
+    std::vector<std::string> cur;
+
+    for (auto& t : tokens) {
+        if (t == "|") {
+            if (!cur.empty()) {
+                cmds.push_back(cur);
+                cur.clear();
+            }
+        } else {
+            cur.push_back(t);
+        }
+    }
+
+    if (!cur.empty()) cmds.push_back(cur);
+
+    return cmds;
+}
+
+std::vector<char*> build_argv(std::vector<std::string>& cmd) {
+    std::vector<char*> argv;
+
+    for (auto& s : cmd) {
+        argv.push_back((char*)s.c_str());
+    }
+
+    argv.push_back(nullptr);
+    return argv;
+}
+
+void run_pipeline(std::vector<std::vector<std::string>> cmds) {
+    int n = cmds.size();
+
+    int prev_fd = -1;
+
+    std::vector<pid_t> children;
+
+    for (int i = 0; i < n; i++) {
+        int fd[2];
+
+        if (i != n - 1) {
+            pipe(fd);
+        }
+
+        pid_t pid = fork();
+
+        if (pid == 0) {
+            if (prev_fd != -1) {
+                dup2(prev_fd, STDIN_FILENO);
+                close(prev_fd);
+            }
+
+            if (i != n - 1) {
+                dup2(fd[1], STDOUT_FILENO);
+                close(fd[0]);
+                close(fd[1]);
+            }
+
+            auto argv = build_argv(cmds[i]);
+
+            execvp(argv[0], argv.data());
+
+            perror("execvp");
+            exit(1);
+        }
+
+        children.push_back(pid);
+
+        if (prev_fd != -1) {
+            close(prev_fd);
+        }
+
+        if (i != n - 1) {
+            close(fd[1]);
+            prev_fd = fd[0];
+        }
+    }
+
+    for (auto pid : children) {
+        waitpid(pid, nullptr, 0);
+    }
+}
+
 int main() {
 	// Flush after every std::cout / std:cerr
 	std::cout << std::unitbuf;
@@ -360,6 +444,10 @@ int main() {
 			}
 		}
 		else {
+			auto cmds = split_pipe(res);
+			if (cmds.size() > 1) {
+    			run_pipeline(cmds);
+			}
 			
 			const char* path = std::getenv("PATH");
 			auto paths = tokenize(path, ':');
