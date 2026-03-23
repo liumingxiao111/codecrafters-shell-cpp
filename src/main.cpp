@@ -470,6 +470,7 @@ int main() {
 
     if (histfile) {
         read_history(histfile);
+	    last_saved = history_length;
     }
 	// Flush after every std::cout / std:cerr
 	std::cout << std::unitbuf;
