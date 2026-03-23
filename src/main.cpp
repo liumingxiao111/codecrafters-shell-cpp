@@ -8,35 +8,9 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <map>
+#include <set>
 #include <readline/readline.h>
 #include <readline/history.h>
-
-std::vector<std::string> commands = {
-    "echo", "exit", "type", "pwd"
-};
-
-char* generator(const char* text, int state) {
-    static size_t index;
-
-    if (state == 0) {
-        index = 0;
-    }
-
-    while (index < commands.size()) {
-        const std::string& cmd = commands[index++];
-
-        if (cmd.compare(0, strlen(text), text) == 0) {
-            return strdup(cmd.c_str());
-        }
-    }
-
-    return nullptr;
-}
-
-char** my_completion(const char* text, int start, int end) {
-    rl_attempted_completion_over = 1;
-    return rl_completion_matches(text, generator);
-}
 
 std::vector<std::string> tokenize(const std::string& str, const char& delimiters) {
 	std::vector<std::string> res;
@@ -109,10 +83,69 @@ std::vector<std::string> tokenize(const std::string& str, const char& delimiters
 	return res;
 }
 
+std::vector<std::string> commands;
+
+std::vector<std::string> get_executables() {
+    std::vector<std::string> result;
+    const char* path_env = std::getenv("PATH");
+
+    if (!path_env) return result;
+
+    auto paths = tokenize(path_env, ':');
+
+    std::set<std::string> unique;
+
+    for (const auto& dir : paths) {
+		if(!std::filesystem::exists(dir)){
+			continue;
+		}
+        for (const auto& entry : std::filesystem::directory_iterator(dir)) {
+            auto p = entry.path();
+
+            if (access(p.c_str(), X_OK) == 0 && !entry.is_directory()) {
+                unique.insert(p.filename().string());
+            }
+        }
+    }
+
+    result.assign(unique.begin(), unique.end());
+    return result;
+}
+
+char* generator(const char* text, int state) {
+    static size_t index;
+
+    if (state == 0) {
+        index = 0;
+    }
+
+    while (index < commands.size()) {
+        const std::string& cmd = commands[index++];
+
+        if (cmd.compare(0, strlen(text), text) == 0) {
+            return strdup(cmd.c_str());
+        }
+    }
+
+    return nullptr;
+}
+
+char** my_completion(const char* text, int start, int end) {
+    rl_attempted_completion_over = 1;
+    return rl_completion_matches(text, generator);
+}
+
 int main() {
 	// Flush after every std::cout / std:cerr
 	std::cout << std::unitbuf;
 	std::cerr << std::unitbuf;
+
+    commands = get_executables();
+
+    commands.push_back("echo");
+    commands.push_back("exit");
+    commands.push_back("type");
+    commands.push_back("pwd");
 
     rl_attempted_completion_function = my_completion;
 
