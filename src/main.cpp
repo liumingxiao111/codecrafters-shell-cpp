@@ -107,30 +107,67 @@ std::vector<std::string> get_executables() {
             }
         }
     }
-
+	
     result.assign(unique.begin(), unique.end());
     return result;
 }
 
 char* file_generator(const char* text, int state) {
-    static std::vector<std::string> files;
+	static std::vector<std::string> files;
     static size_t index;
-
+	static const char* need;
+	static std::string ppp;
+	
     if (state == 0) {
-        files.clear();
+		int len=strlen(text);
+		bool path=false;
+		int pos=0,p=0;
+		for(int i=0;i<len;i++){
+			if(text[i]=='/'){
+				path=true;
+				pos=p;
+			}
+			p++;
+		}
+
+		files.clear();
+		ppp.clear();
         index = 0;
+        
+		if(!path){
+        	for (const auto& entry : std::filesystem::directory_iterator(".")) {
+        	    files.push_back(entry.path().filename().string());
+        	}
+			need=text;
+		}
+		else{
+			std::string tmp;
 
-        for (const auto& entry : std::filesystem::directory_iterator(".")) {
-            files.push_back(entry.path().filename().string());
-        }
+			for(int i=0;i<len;i++){
+				if(i<=pos){
+					ppp+=text[i];
+				}
+				else{
+					tmp+=text[i];
+				}
+			}
+			need=tmp.c_str();
+        	for (const auto& entry : std::filesystem::directory_iterator(ppp)) {
+        	    files.push_back(entry.path().filename().string());
+        	}
+		}
     }
-
     while (index < files.size()) {
         const std::string& f = files[index++];
 
-        if (f.compare(0, strlen(text), text) == 0) {
-            return strdup(f.c_str());
-        }
+        if (f.compare(0, strlen(need), need) == 0) {
+			if(!ppp.empty()){
+	            return strdup((ppp+f).c_str());
+        	}
+			else{
+	            return strdup(f.c_str());
+			}
+		}
     }
 
     return nullptr;
