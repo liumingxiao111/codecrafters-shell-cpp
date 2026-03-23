@@ -13,6 +13,7 @@
 #include <readline/history.h>
 
 int last_saved = 0;
+bool eee=0;
 void run_builtin(const std::vector<std::string>& res);
 bool is_builtin(const std::string& cmd);
 
@@ -387,7 +388,7 @@ void run_builtin(const std::vector<std::string>& res) {
 		
 	}
 	else if (res[0] == "exit") {
-		exit(0);
+		eee=1;
 	}
 	else if (res[0] == "history") {
 		if(res.size()==3){
@@ -507,6 +508,8 @@ int main() {
 			
 			if (is_builtin(cmds[0][0])) {
 				run_builtin(cmds[0]);
+				if(eee)
+					break;
 				continue;
 			}
 		
