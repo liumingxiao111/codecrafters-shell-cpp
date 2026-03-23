@@ -411,7 +411,7 @@ void run_builtin(const std::vector<std::string>& res) {
 		}
 	}
 	else if (res[0] == "type") {
-		if (is_builtin(res[1])) {
+		if (is_builtin(res)) {
 			std::cout << res[1] << " is a shell builtin" << std::endl;
 		}
 		else {
