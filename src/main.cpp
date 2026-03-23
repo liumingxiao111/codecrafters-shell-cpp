@@ -389,7 +389,12 @@ void run_builtin(const std::vector<std::string>& res) {
 		exit(0);
 	}
 	else if (res[0] == "history") {
-		if(res.size()==2){
+		if(res.size()==3){
+			if(res[1]=="-r"){
+				read_history(res[2]);
+			}
+		}
+		else if(res.size()==2){
 			int begin = history_length;
 			begin -= stoi(res[1]);
 			for (int i = begin+1; i <= history_length; i++) {
