@@ -389,9 +389,19 @@ void run_builtin(const std::vector<std::string>& res) {
 		exit(0);
 	}
 	else if (res[0] == "history") {
-		for (int i = 1; i <= history_length; i++) {
-    		HIST_ENTRY* e = history_get(i);
-    		std::cout << i << " " << e->line << std::endl;
+		if(res.size()==2){
+			int begin = history_length;
+			begin -= stoi(res[1]);
+			for (int i = begin+1; i <= history_length; i++) {
+    			HIST_ENTRY* e = history_get(i);
+    			std::cout << i << " " << e->line << std::endl;
+			}
+		}
+		else{
+			for (int i = 1; i <= history_length; i++) {
+    			HIST_ENTRY* e = history_get(i);
+    			std::cout << i << " " << e->line << std::endl;
+			}
 		}
 	}
 	else if (res[0] == "pwd") {
