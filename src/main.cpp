@@ -592,7 +592,7 @@ int main() {
 	}
 	
 	if (histfile) {
-        write_history(histfile);
+		append_history(new_count, histfile);
     }
 
 	return 0;
