@@ -313,12 +313,7 @@ bool is_builtin(const std::vector<std::string>& cmd) {
 void run_builtin(const std::vector<std::string>& res) {
 
 	if (res[0] == "echo") {
-		auto cmds = split_pipe(res);
-		if (cmds.size() > 1) {
-    		run_pipeline(cmds);
-		}
-		else{
-			
+
 			std::string outpath1,outpath2,outpath11,outpath22;
 			bool redirect1 = false;
 			bool redirect2 = false;
@@ -387,7 +382,7 @@ void run_builtin(const std::vector<std::string>& res) {
 				dup2(saved, STDERR_FILENO);
 				close(saved);
 			}
-		}
+		
 	}
 	else if (res[0] == "exit") {
 		exit(0);
@@ -471,6 +466,7 @@ int main() {
 			
 			if (is_builtin(cmds[0])) {
 				run_builtin(cmds[0]);
+				continue;
 			}
 		
 			const char* path = std::getenv("PATH");
