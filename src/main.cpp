@@ -112,18 +112,24 @@ std::vector<std::string> get_executables() {
     return result;
 }
 
-char* generator(const char* text, int state) {
+char* file_generator(const char* text, int state) {
+    static std::vector<std::string> files;
     static size_t index;
 
     if (state == 0) {
+        files.clear();
         index = 0;
+
+        for (const auto& entry : std::filesystem::directory_iterator(".")) {
+            files.push_back(entry.path().filename().string());
+        }
     }
 
-    while (index < commands.size()) {
-        const std::string& cmd = commands[index++];
+    while (index < files.size()) {
+        const std::string& f = files[index++];
 
-        if (cmd.compare(0, strlen(text), text) == 0) {
-            return strdup(cmd.c_str());
+        if (f.compare(0, strlen(text), text) == 0) {
+            return strdup(f.c_str());
         }
     }
 
@@ -132,7 +138,12 @@ char* generator(const char* text, int state) {
 
 char** my_completion(const char* text, int start, int end) {
     rl_attempted_completion_over = 1;
-    return rl_completion_matches(text, generator);
+
+    if (start == 0) {
+        return rl_completion_matches(text, command_generator);
+    } else {
+        return rl_completion_matches(text, file_generator);
+    }
 }
 
 int main() {
