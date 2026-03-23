@@ -171,6 +171,9 @@ char* file_generator(const char* text, int state) {
 		
 		    if (std::filesystem::is_directory(display)) {
 		        display += "/";
+		        rl_completion_append_character = '\0';
+		    } else {
+		        rl_completion_append_character = ' ';
 		    }
 		
 		    return strdup(display.string().c_str());
