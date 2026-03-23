@@ -102,7 +102,7 @@ std::vector<std::string> get_executables() {
         for (const auto& entry : std::filesystem::directory_iterator(dir)) {
             auto p = entry.path();
 
-            if (access(p.c_str(), X_OK) == 0 && !entry.is_directory()) {
+            if (!entry.is_directory()) {
                 unique.insert(p.filename().string());
             }
         }
